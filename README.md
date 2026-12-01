@@ -78,4 +78,14 @@ removed, the `CHECK` constraint still blocked the negative balance and the API r
 
 ## Status
 
-Core done: endpoints, the overdraft rule, tests. Not done yet: idempotency keys and a concurrent-transfer test.
+The core is done: all four endpoints, the overdraft rule, and the tests above. I didn't attempt the stretch goals
+(idempotency keys and a concurrent-transfer test). Data does survive a restart, because it's stored in a SQLite file.
+
+## What I'd change with more time
+
+**Map Jackson's raw 400 messages to our own.** Right now a bad body returns Jackson's own wording, for example
+`Cannot coerce Floating-point value (10.5) to java.lang.Long value (but could if coercion was enabled using CoercionConfig)`.
+It's accurate, but it exposes library internals and isn't a stable contract for API clients. I'd catch the specific
+Jackson exceptions (`InvalidFormatException`, `MismatchedInputException`, `UnrecognizedPropertyException`,
+`JsonParseException`) and map each one to a short message that names the field, like
+`amount must be a positive integer number of paise` or `unknown field: extra`.
